@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QFX to QBO Converter - Browser Only</title>
+    <meta
+      name="description"
+      content="Convert QFX Web Connect text to QBO locally in your browser with transaction totals and warnings."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="qfx" data-default-mode="qfx">
+    <form name="waitlist" data-netlify="true" hidden>
+      <input type="email" name="email" />
+      <input type="text" name="interest" />
+    </form>
+    <div id="app"></div>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

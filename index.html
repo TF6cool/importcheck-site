@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ImportCheck - QBO Converter with Reconciliation Report</title>
+    <meta
+      name="description"
+      content="Convert OFX, QFX, and CSV files to QBO in your browser with a downloadable reconciliation report."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "ImportCheck",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body data-page="home" data-default-mode="ofx">
+    <form name="waitlist" data-netlify="true" hidden>
+      <input type="email" name="email" />
+      <input type="text" name="interest" />
+    </form>
+    <div id="app"></div>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
