@@ -6,6 +6,9 @@ import {
   parseCsv,
 } from './converter.js';
 
+// 反馈入口收件邮箱 —— 改成你自己的邮箱（GitHub Pages 无后端，用 mailto 收集反馈）
+const FEEDBACK_EMAIL = 'your-email@example.com';
+
 const pages = {
   home: {
     title: 'QBO converter with reconciliation report',
@@ -16,12 +19,23 @@ const pages = {
       'ImportCheck is a file-format conversion tool for structured bank exports. It does not provide accounting, tax, or financial advice, and it is not affiliated with, endorsed by, or sponsored by Intuit Inc.',
   },
   ofx: {
-    title: 'OFX to QBO converter',
-    dek: 'Turn an OFX bank export into a QBO Web Connect file with a downloadable conversion report.',
+    title: 'Convert OFX to QBO for QuickBooks — Browser-Only, No Uploads',
+    dek: 'Turn bank-exported OFX files into QBO Web Connect files for QuickBooks. Your file stays in your browser, and you get a conversion report before importing.',
     mode: 'ofx',
     copyTitle: 'OFX conversion boundary',
     copy:
       'This page keeps the source OFX file on your device and creates QBO text locally. Real QuickBooks Desktop and Online import behavior can vary by version, so verify the generated file before using it in accounting records.',
+    audience:
+      'This tool is for bookkeepers, accountants, freelancers, and small business owners who need to import OFX bank exports into QuickBooks as QBO Web Connect files.',
+    useCases: [
+      { scenario: 'Your bank only exports OFX', pain: 'QuickBooks will not accept the file as-is', solution: 'Convert it into a QBO Web Connect file' },
+      { scenario: 'A client sends you a bank export', pain: 'You need to process it quickly', solution: 'Convert locally in your browser — nothing is uploaded' },
+      { scenario: 'You worry about wrong amounts', pain: 'Financial files cannot be imported blindly', solution: 'Get a report: transaction count, debit/credit totals, date range' },
+      { scenario: 'You handle many clients repeatedly', pain: 'Re-setting up every time is tedious', solution: 'Saved client templates (coming soon)' },
+    ],
+    trust:
+      'Your OFX file is processed locally in your browser. It is not uploaded to our server. Always review the generated QBO and conversion report before importing into QuickBooks.',
+    feedback: true,
   },
   csv: {
     title: 'CSV to QBO converter',
@@ -78,6 +92,12 @@ app.innerHTML = `
         <span>Verify before import</span>
       </div>
     </section>
+
+    ${page.trust ? `
+    <section class="trust-banner" aria-label="Privacy and safety">
+      <strong>Browser-only &middot; No uploads</strong>
+      <p>${page.trust}</p>
+    </section>` : ''}
 
     <section class="workspace" aria-label="Converter workspace">
       <div class="modebar" role="tablist" aria-label="Conversion type">
@@ -159,6 +179,23 @@ app.innerHTML = `
       </section>
     </section>
 
+    ${page.audience ? `
+    <section class="audience-band" aria-label="Who is this for">
+      <h2>Who is this for?</h2>
+      <p>${page.audience}</p>
+    </section>` : ''}
+
+    ${page.useCases ? `
+    <section class="usecases-band" aria-label="Common use cases">
+      <h2>Common use cases</h2>
+      <table class="usecases">
+        <thead><tr><th>Scenario</th><th>Pain</th><th>How this helps</th></tr></thead>
+        <tbody>
+          ${page.useCases.map(u => `<tr><td>${escapeHtml(u.scenario)}</td><td>${escapeHtml(u.pain)}</td><td>${escapeHtml(u.solution)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </section>` : ''}
+
     <section class="intent-band" aria-label="Paid workflow probes">
       <button type="button" data-intent="batch">Batch conversion</button>
       <button type="button" data-intent="validation">QuickBooks import validation report</button>
@@ -179,6 +216,19 @@ app.innerHTML = `
       <p>${page.copy}</p>
       <p>The generated QBO uses a borrowed supported bank identifier by default. This is a compatibility technique used by existing converter tools, but it is not an Intuit endorsement or sponsorship.</p>
     </section>
+
+    ${page.feedback ? `
+    <section class="feedback-band" aria-label="Feedback">
+      <h2>Having trouble with your OFX file?</h2>
+      <p>Tell us what happened — real bank formats help us fix the tool. Please remove sensitive data before sharing.</p>
+      <ul class="feedback-qs">
+        <li>What bank exported this OFX file?</li>
+        <li>QuickBooks Desktop or Online?</li>
+        <li>What error did you get?</li>
+        <li>Did the converted QBO import successfully?</li>
+      </ul>
+      <a class="button" id="feedbackLink" href="#">Send a sample or describe the issue</a>
+    </section>` : ''}
   </main>
 
   <footer>
@@ -427,5 +477,18 @@ document.querySelectorAll('[data-intent]').forEach(button => {
     document.querySelector('#intentForm').classList.add('visible');
   });
 });
+
+const feedbackLink = document.querySelector('#feedbackLink');
+if (feedbackLink) {
+  const subject = encodeURIComponent('ImportCheck — OFX conversion issue');
+  const body = encodeURIComponent(
+    'Please remove sensitive data before sharing.\n\n' +
+      '1. What bank exported this OFX file?\n\n' +
+      '2. QuickBooks Desktop or Online?\n\n' +
+      '3. What error did you get?\n\n' +
+      '4. Did the converted QBO import successfully?\n',
+  );
+  feedbackLink.href = `mailto:${FEEDBACK_EMAIL}?subject=${subject}&body=${body}`;
+}
 
 setMode(state.mode);
