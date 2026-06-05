@@ -7,7 +7,7 @@ import {
 } from './converter.js';
 
 // 反馈入口收件邮箱 —— 改成你自己的邮箱（GitHub Pages 无后端，用 mailto 收集反馈）
-const FEEDBACK_EMAIL = 'your-email@example.com';
+const FEEDBACK_EMAIL = 'rayment696@gmail.com';
 
 const pages = {
   home: {
